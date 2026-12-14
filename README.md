@@ -8,11 +8,24 @@ Build a well-level ddPCR feature dataset from Bio-Rad amplitude exports, train a
 - `Biorad_manual_gating/train_and_predict_gate_model.py` - trains the gate model, predicts all wells, and evaluates held-out droplet classification.
 - `Biorad_manual_gating/compare_normalized_gate_model.py` - compares an experimental per-well normalized gate model against the raw-amplitude model without replacing it.
 - `Biorad_manual_gating/mutant_well_analysis.py` - scores each well for mutant signal and calls at most one mutant per plate.
+- `Biorad_manual_gating/train_mutant_candidate_model.py` - trains and evaluates the mutant-candidate ranker.
+- `Biorad_manual_gating/predict_test_mutants.py` - applies saved gate and mutant models to new amplitude files.
+- `ddPCR_tool/` - cloned `chesnov/ddPCR` parser and visualization tool for raw `.qlp`, `.ddpcr`, and CSV inputs.
+- `ddPCR_tool/ddpcr_parsers.py` - programmatic `.qlp` and `.ddpcr` parser classes.
+- `ddPCR_tool/ddPCRvis.py` - parser GUI for browsing, plotting, and exporting droplet data.
+- `analysis/mixed_data/` - preserved analysis outputs for a mixed-data working copy.
 - `ddPCR_data/MIP_XXX/` - raw experiments with `*_Amplitude.csv` exports; plots go to `Biorad_manual_gating_output/`.
 - `data_output/` - generated gate summaries, feature dataset, mutant labels (`mut_info.csv`), and mutant-well scores.
 - `gating_model_output/` - trained model, predictions, metrics, and held-out evaluation reports.
 - `gating_normalization_experiment/` - held-out comparison outputs for the experimental normalized gate model.
+- `mut_prediction_model_output/` - mutant-candidate ranker, validation predictions, and top-well exports.
+- `test_mutant_prediction_output/` - prediction results for a new test dataset.
 - `aws_s3_cmd.txt` - example S3 sync commands.
+
+The generated `biorad_gate_model.joblib` files in `gating_model_output/` and
+`analysis/mixed_data/gating_model_output/` are local-only and ignored by Git
+because they can exceed GitHub's 100 MB file limit. Keep a local copy or
+regenerate the model with the training workflow below.
 
 ## Requirements
 
@@ -21,6 +34,36 @@ Python 3.10 or newer:
 ```bash
 pip install pandas numpy scipy scikit-learn matplotlib joblib
 ```
+
+The raw-file parser and GUI in `ddPCR_tool/` require additional packages:
+
+```bash
+pip install PyQt5
+```
+
+Parsing `.ddpcr` archives also requires 7-Zip. On Windows, add `C:\Program Files\7-Zip` to `PATH`, or pass `7z.exe` by absolute path in the parser workflow.
+
+## Raw `.qlp` and `.ddpcr` Files
+
+Run the parser GUI from the repository root:
+
+```bash
+python ddPCR_tool/ddPCRvis.py
+```
+
+To use the parsers directly:
+
+```python
+from ddPCR_tool.ddpcr_parsers import BioRadQLPParser, BioRadDdpcrParser
+
+qlp_wells = BioRadQLPParser("plate.qlp").parse_to_dataframe(include_filtered=True)
+ddpcr_wells = BioRadDdpcrParser("plate.ddpcr").parse_to_dataframe(include_filtered=True)
+
+for well_id, droplets in ddpcr_wells.items():
+    print(well_id, len(droplets), droplets.attrs["channel_names"])
+```
+
+Both classes return `dict[str, pandas.DataFrame]`, with one DataFrame per well. DataFrame attributes include `channel_names`, `channel_map`, `well_metadata`, and `file_metadata`. `.ddpcr` parsing extracts a 7-Zip archive to a temporary directory, reads per-well droplet and cluster JSON, and removes the temporary files after parsing.
 
 ## 1. Manual Gate Targets
 
