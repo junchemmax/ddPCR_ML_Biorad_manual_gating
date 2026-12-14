@@ -10,10 +10,10 @@ import numpy as np
 import pandas as pd
 from sklearn.pipeline import Pipeline
 
-from build_biorad_gate_dataset import extract_features, manual_label_columns, normalize_manual_label
-from mutant_well_analysis import features_from_gate_data
-from train_and_predict_gate_model import assign_quadrants
-from train_mutant_candidate_model import FEATURE_COLUMNS, add_model_features
+from Biorad_manual_gating.codes_for_mixed_data.build_biorad_gate_dataset import extract_features, manual_label_columns, normalize_manual_label
+from Biorad_manual_gating.codes_for_mixed_data.mutant_well_analysis import features_from_gate_data
+from Biorad_manual_gating.codes_for_mixed_data.train_and_predict_gate_model import assign_quadrants
+from Biorad_manual_gating.codes_for_mixed_data.train_mutant_candidate_model import FEATURE_COLUMNS, add_model_features
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 QUADRANTS = ["Q1", "Q2", "Q3", "Q4"]

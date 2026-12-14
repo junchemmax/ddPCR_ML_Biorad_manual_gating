@@ -4,11 +4,11 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from mutant_well_analysis import features_from_gate_data
-from predict_test_mutants import (
+from Biorad_manual_gating.codes_for_mixed_data.mutant_well_analysis import features_from_gate_data
+from Biorad_manual_gating.codes_for_mixed_data.predict_test_mutants import (
     compare_plates, count_summary, manual_quadrants, plate_identity, top_candidates,
 )
-from train_and_predict_gate_model import assign_quadrants
+from Biorad_manual_gating.codes_for_mixed_data.train_and_predict_gate_model import assign_quadrants
 
 
 class TestMutantInference(unittest.TestCase):
